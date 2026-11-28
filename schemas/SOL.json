@@ -1,0 +1,77 @@
+{
+  "allowed_directions": [
+    "long",
+    "short"
+  ],
+  "calibrator": {},
+  "context_fields": [
+    "funding_8h",
+    "oi_chg_24h",
+    "btc_dom",
+    "stable_supply_chg_7d",
+    "hours_to_event"
+  ],
+  "invalidation": "ETP flows turn persistently negative and REV (fees+MEV to stakers) falls q/q.",
+  "max_hold_minutes": 240,
+  "position_frac_cap": 0.1,
+  "questions": [
+    {
+      "hi": 0,
+      "kind": "choice",
+      "lo": 0,
+      "name": "regime",
+      "options": [
+        "trending",
+        "mean_reverting",
+        "high_vol",
+        "crisis"
+      ],
+      "prompt": "Which regime best describes the current microstructure and recent returns?"
+    },
+    {
+      "hi": 0,
+      "kind": "choice",
+      "lo": 0,
+      "name": "direction",
+      "options": [
+        "long",
+        "short",
+        "neutral"
+      ],
+      "prompt": "Over the next 1-4 hours, which side has the better risk-adjusted expectancy, given the thesis and its invalidation conditions?"
+    },
+    {
+      "hi": 0,
+      "kind": "bool",
+      "lo": 0,
+      "name": "toxic_flow",
+      "options": [],
+      "prompt": "Is current order flow likely informed/toxic (one-sided aggression, book pulling, spread widening) such that a passive or new entry would be adversely selected?"
+    },
+    {
+      "hi": 3,
+      "kind": "score",
+      "lo": 0,
+      "name": "setup_quality",
+      "options": [],
+      "prompt": "Rate how cleanly the current state matches the thesis setup: 0 none, 1 weak, 2 clear, 3 textbook."
+    },
+    {
+      "hi": 0,
+      "kind": "choice",
+      "lo": 0,
+      "name": "risk_state",
+      "options": [
+        "safe",
+        "near_limit",
+        "reduce"
+      ],
+      "prompt": "Given inventory, drawdown and daily PnL in the state, should exposure stay, be near its limit, or be reduced?"
+    }
+  ],
+  "stop_loss_bps": 100,
+  "symbol": "SOL",
+  "take_profit_bps": 200,
+  "thesis": "Activity-to-value test: record app revenue and Q3 ETP inflows vs weak price. Trade only with confirmed flow; this is a momentum participation, not a value bet.",
+  "version": 1
+}

@@ -1,0 +1,76 @@
+{
+  "allowed_directions": [
+    "long"
+  ],
+  "calibrator": {},
+  "context_fields": [
+    "funding_8h",
+    "oi_chg_24h",
+    "btc_dom",
+    "stable_supply_chg_7d",
+    "hours_to_event"
+  ],
+  "invalidation": "Bad debt event, buyback paused by governance, or borrow demand collapse cutting revenue.",
+  "max_hold_minutes": 360,
+  "position_frac_cap": 0.06,
+  "questions": [
+    {
+      "hi": 0,
+      "kind": "choice",
+      "lo": 0,
+      "name": "regime",
+      "options": [
+        "trending",
+        "mean_reverting",
+        "high_vol",
+        "crisis"
+      ],
+      "prompt": "Which regime best describes the current microstructure and recent returns?"
+    },
+    {
+      "hi": 0,
+      "kind": "choice",
+      "lo": 0,
+      "name": "direction",
+      "options": [
+        "long",
+        "short",
+        "neutral"
+      ],
+      "prompt": "Over the next 1-4 hours, which side has the better risk-adjusted expectancy, given the thesis and its invalidation conditions?"
+    },
+    {
+      "hi": 0,
+      "kind": "bool",
+      "lo": 0,
+      "name": "toxic_flow",
+      "options": [],
+      "prompt": "Is current order flow likely informed/toxic (one-sided aggression, book pulling, spread widening) such that a passive or new entry would be adversely selected?"
+    },
+    {
+      "hi": 3,
+      "kind": "score",
+      "lo": 0,
+      "name": "setup_quality",
+      "options": [],
+      "prompt": "Rate how cleanly the current state matches the thesis setup: 0 none, 1 weak, 2 clear, 3 textbook."
+    },
+    {
+      "hi": 0,
+      "kind": "choice",
+      "lo": 0,
+      "name": "risk_state",
+      "options": [
+        "safe",
+        "near_limit",
+        "reduce"
+      ],
+      "prompt": "Given inventory, drawdown and daily PnL in the state, should exposure stay, be near its limit, or be reduced?"
+    }
+  ],
+  "stop_loss_bps": 120,
+  "symbol": "AAVE",
+  "take_profit_bps": 250,
+  "thesis": "Revenue-backed buybacks in a lending leader; deleveraging raises liquidation fees. Long only after liquidation cascades exhaust (high rv then compressing, flow flipping positive).",
+  "version": 1
+}

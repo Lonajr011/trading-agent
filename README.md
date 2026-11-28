@@ -1,0 +1,46 @@
+# trading-agent
+
+Un agente de trading de cripto 24/7 con una separación estricta entre el modelo y el código:
+- **Cerebro (Claude Opus 5.5):** investigación, estrategia, código, revisión nocturna y escalados. Solo puede reducir riesgo.
+- **Reflejo (Jev):** una llamada tipada por vela que devuelve régimen / dirección / flujo tóxico /
+  calidad del setup / estado de riesgo, cada uno con una probabilidad.
+- **El código** controla todos los números: umbrales, tamaño de posición, stops, límites y toda acción con efectos.
+
+**Estado: solo operativa simulada (paper trading).** Consulta `docs/BUILD_PLAN.md` para ver qué está bloqueado antes de operar en real.
+
+## Ejecutar
+```bash
+pip install -e '.[dev]'            # añade '.[escalation]' para usar Opus
+python -m pytest -q                 # 39 tests
+python scripts/make_schemas.py      # compila los finalistas -> schemas/*.json
+python scripts/make_synthetic.py    # datos sintéticos solo para probar la tubería (no implican ventaja)
+PYTHONPATH=src python -m agent.loop --replay data/synthetic.jsonl --schema schemas/BTC.json
+PYTHONPATH=src python -m agent.review run --journal data/journal.jsonl --schema schemas/BTC.json
+```
+Jev real: define `JEV_ENDPOINT` y `JEV_API_KEY` y pasa `--jev http`. **Verifica antes el formato de
+petición en `src/agent/jev_client.py`.** Escalado a Opus: configura las credenciales de Anthropic y pasa `--opus`.
+
+## Emergencia
+`touch state/KILL` bloquea al instante todo riesgo nuevo (las órdenes que solo reducen siguen
+permitidas, así que las posiciones se cierran). Un disparo automático por drawdown escribe
+`state/latched.json` y se mantiene tras reinicios. Para quitarlo: borra `state/KILL` y llama a
+`RiskManager.operator_reset(<ts_ms de latched.json>)`.
+
+## Estructura
+| Ruta | Función |
+|---|---|
+| `config/limits.toml` | Límites duros (15% de drawdown máximo, 3% de pérdida diaria, topes). Rechaza valores más laxos. |
+| `config/blackouts.toml` | Sin riesgo nuevo durante las ventanas del FOMC y de desbloqueos |
+| `src/agent/state_engine.py` | Libro de órdenes + trades → snapshot numérico causal, de menos de 400 tokens |
+| `src/agent/jev_schema.py` | Preguntas tipadas, esquema por activo, validación de respuestas |
+| `src/agent/jev_client.py` | Cliente HTTP de Jev (falla cerrado) + simulador determinista |
+| `src/agent/policy.py` | Filtros (q≥2, p>0.80, safe, flujo no tóxico), cuarto de Kelly neto de costes |
+| `src/agent/risk.py` | Kill switch, bloqueo persistente, drawdown/pérdida diaria, topes, límite de órdenes, ventanas de eventos |
+| `src/agent/escalation.py` | Veredicto estructurado de Opus 5.5, con límite de llamadas, solo reduce riesgo |
+| `src/agent/broker.py` | Broker simulado (recorre el libro + comisiones + slippage); el broker real está bloqueado |
+| `src/agent/loop.py` | Bucle de eventos, stops y take-profits en código, registro en el diario |
+| `src/agent/review.py` | Etiquetado nocturno, Brier score, ajuste de Platt, promoción con aprobación |
+| `docs/RESEARCH.md` | Régimen, finalistas, casos bajistas, invalidación, fuentes |
+| `docs/RUNBOOK.md` | Calendario de 24 h y el ciclo nocturno |
+
+El código y sus comentarios están en inglés.

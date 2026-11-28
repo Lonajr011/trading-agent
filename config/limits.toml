@@ -1,0 +1,35 @@
+# LÍMITES DUROS. Solo los lee risk.py. Ninguna salida del modelo puede cambiarlos en ejecución.
+# Cambiar este archivo es una acción del operador y pasa por la puerta Revisión -> Despliegue.
+
+[risk]
+max_drawdown_frac        = 0.15    # caída desde el máximo del capital; superarlo ACTIVA y BLOQUEA el kill switch
+max_daily_loss_frac      = 0.03    # día UTC; superarlo => solo reducir hasta las 00:00 UTC
+max_position_frac        = 0.20    # |nocional de la posición| / capital, por activo
+max_gross_leverage       = 1.0     # suma |nocional| / capital entre activos (tipo spot, sin apalancamiento)
+max_order_notional_frac  = 0.10    # nocional de una orden / capital
+max_orders_per_minute    = 6
+max_book_age_ms          = 2000    # libro desactualizado => sin riesgo nuevo
+max_spread_bps           = 25.0    # spread amplio => sin riesgo nuevo
+kill_switch_file         = "state/KILL"      # crea este archivo para detener todo
+latch_file               = "state/latched.json"
+
+[policy]
+min_setup_quality        = 2
+min_direction_conf       = 0.80    # probabilidad bruta de Jev en la respuesta de dirección
+escalate_below_conf      = 0.60
+toxic_flow_block_prob    = 0.50
+kelly_cap                = 0.25    # nunca más de un cuarto de Kelly
+kelly_fraction           = 0.25    # fracción pedida; efectiva = min(kelly_fraction, kelly_cap)
+calibration_shrink       = 0.50    # hasta que exista un calibrador ajustado: p' = 0.5 + shrink*(p-0.5)
+
+[costs]
+taker_fee_bps            = 5.0
+slippage_bps             = 3.0     # se suma al recorrido del libro en modo simulado
+
+[escalation]
+model                    = "claude-opus-5-5"
+max_per_hour             = 4
+cooldown_s               = 600
+
+[loop]
+candle_ms                = 60000

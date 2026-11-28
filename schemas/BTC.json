@@ -1,0 +1,78 @@
+{
+  "allowed_directions": [
+    "long",
+    "short"
+  ],
+  "calibrator": {},
+  "context_fields": [
+    "funding_8h",
+    "oi_chg_24h",
+    "btc_dom",
+    "stable_supply_chg_7d",
+    "hours_to_event",
+    "etf_flow_1d_usd_m"
+  ],
+  "invalidation": "Daily close below the late-Nov low with rising OI and positive funding (new shorts not covering), or stablecoin supply contraction accelerating.",
+  "max_hold_minutes": 240,
+  "position_frac_cap": 0.2,
+  "questions": [
+    {
+      "hi": 0,
+      "kind": "choice",
+      "lo": 0,
+      "name": "regime",
+      "options": [
+        "trending",
+        "mean_reverting",
+        "high_vol",
+        "crisis"
+      ],
+      "prompt": "Which regime best describes the current microstructure and recent returns?"
+    },
+    {
+      "hi": 0,
+      "kind": "choice",
+      "lo": 0,
+      "name": "direction",
+      "options": [
+        "long",
+        "short",
+        "neutral"
+      ],
+      "prompt": "Over the next 1-4 hours, which side has the better risk-adjusted expectancy, given the thesis and its invalidation conditions?"
+    },
+    {
+      "hi": 0,
+      "kind": "bool",
+      "lo": 0,
+      "name": "toxic_flow",
+      "options": [],
+      "prompt": "Is current order flow likely informed/toxic (one-sided aggression, book pulling, spread widening) such that a passive or new entry would be adversely selected?"
+    },
+    {
+      "hi": 3,
+      "kind": "score",
+      "lo": 0,
+      "name": "setup_quality",
+      "options": [],
+      "prompt": "Rate how cleanly the current state matches the thesis setup: 0 none, 1 weak, 2 clear, 3 textbook."
+    },
+    {
+      "hi": 0,
+      "kind": "choice",
+      "lo": 0,
+      "name": "risk_state",
+      "options": [
+        "safe",
+        "near_limit",
+        "reduce"
+      ],
+      "prompt": "Given inventory, drawdown and daily PnL in the state, should exposure stay, be near its limit, or be reduced?"
+    }
+  ],
+  "stop_loss_bps": 60,
+  "symbol": "BTC",
+  "take_profit_bps": 120,
+  "thesis": "Capitulation-fade: record Nov-2026 ETF outflows, flat/negative funding and a fully priced Dec-9 hike mean sellers are crowded. Long only on absorption (sell aggression without follow-through, bid refilling); short continuation allowed when flow and returns agree.",
+  "version": 1
+}

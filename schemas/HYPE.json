@@ -1,0 +1,77 @@
+{
+  "allowed_directions": [
+    "long"
+  ],
+  "calibrator": {},
+  "context_fields": [
+    "funding_8h",
+    "oi_chg_24h",
+    "btc_dom",
+    "stable_supply_chg_7d",
+    "hours_to_event",
+    "venue_oi_share"
+  ],
+  "invalidation": "Monthly fee revenue down >40% from Q3 run-rate, OI share loss to competitors, or team unlock tokens observed moving to exchanges.",
+  "max_hold_minutes": 360,
+  "position_frac_cap": 0.08,
+  "questions": [
+    {
+      "hi": 0,
+      "kind": "choice",
+      "lo": 0,
+      "name": "regime",
+      "options": [
+        "trending",
+        "mean_reverting",
+        "high_vol",
+        "crisis"
+      ],
+      "prompt": "Which regime best describes the current microstructure and recent returns?"
+    },
+    {
+      "hi": 0,
+      "kind": "choice",
+      "lo": 0,
+      "name": "direction",
+      "options": [
+        "long",
+        "short",
+        "neutral"
+      ],
+      "prompt": "Over the next 1-4 hours, which side has the better risk-adjusted expectancy, given the thesis and its invalidation conditions?"
+    },
+    {
+      "hi": 0,
+      "kind": "bool",
+      "lo": 0,
+      "name": "toxic_flow",
+      "options": [],
+      "prompt": "Is current order flow likely informed/toxic (one-sided aggression, book pulling, spread widening) such that a passive or new entry would be adversely selected?"
+    },
+    {
+      "hi": 3,
+      "kind": "score",
+      "lo": 0,
+      "name": "setup_quality",
+      "options": [],
+      "prompt": "Rate how cleanly the current state matches the thesis setup: 0 none, 1 weak, 2 clear, 3 textbook."
+    },
+    {
+      "hi": 0,
+      "kind": "choice",
+      "lo": 0,
+      "name": "risk_state",
+      "options": [
+        "safe",
+        "near_limit",
+        "reduce"
+      ],
+      "prompt": "Given inventory, drawdown and daily PnL in the state, should exposure stay, be near its limit, or be reduced?"
+    }
+  ],
+  "stop_loss_bps": 120,
+  "symbol": "HYPE",
+  "take_profit_bps": 250,
+  "thesis": "Cash-flow token: ~99% of perp fees route to Assistance Fund buybacks. Long dips that are absorbed when OI share is stable. Unlock days are blacked out in code.",
+  "version": 1
+}
