@@ -6,7 +6,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from agent.jev_schema import JevSchema
 
-COMMON_CTX = ("funding_8h", "oi_chg_24h", "btc_dom", "stable_supply_chg_7d", "hours_to_event")
+# Must match the names emitted by scripts/fetch_context.py
+COMMON_CTX = ("funding_8h", "oi_usd_m", "vol24h_usd_m", "stable_supply_chg_7d")
 
 FINALISTS = [
     JevSchema(1, "BTC",
@@ -16,20 +17,20 @@ FINALISTS = [
         invalidation="Daily close below the late-Nov low with rising OI and positive funding (new shorts "
                      "not covering), or stablecoin supply contraction accelerating.",
         allowed_directions=("long", "short"), take_profit_bps=120, stop_loss_bps=60,
-        max_hold_minutes=240, position_frac_cap=0.20, context_fields=COMMON_CTX + ("etf_flow_1d_usd_m",)),
+        max_hold_minutes=240, position_frac_cap=0.20, context_fields=COMMON_CTX),
     JevSchema(1, "ETH",
         thesis="Relative-value laggard: ETH/BTC near 0.028 with record staking share. Long only when ETH "
                "outperforms BTC intraday (r15 above BTC r15) with positive flow; otherwise neutral.",
         invalidation="ETH/BTC makes a new low on rising ETH ETF outflows; staking share rolls over.",
         allowed_directions=("long",), take_profit_bps=150, stop_loss_bps=75,
-        max_hold_minutes=240, position_frac_cap=0.15, context_fields=COMMON_CTX + ("ethbtc_r15_bps",)),
+        max_hold_minutes=240, position_frac_cap=0.15, context_fields=COMMON_CTX),
     JevSchema(1, "HYPE",
         thesis="Cash-flow token: ~99% of perp fees route to Assistance Fund buybacks. Long dips that are "
                "absorbed when OI share is stable. Unlock days are blacked out in code.",
         invalidation="Monthly fee revenue down >40% from Q3 run-rate, OI share loss to competitors, or "
                      "team unlock tokens observed moving to exchanges.",
         allowed_directions=("long",), take_profit_bps=250, stop_loss_bps=120,
-        max_hold_minutes=360, position_frac_cap=0.08, context_fields=COMMON_CTX + ("venue_oi_share",)),
+        max_hold_minutes=360, position_frac_cap=0.08, context_fields=COMMON_CTX),
     JevSchema(1, "SOL",
         thesis="Activity-to-value test: record app revenue and Q3 ETP inflows vs weak price. Trade only "
                "with confirmed flow; this is a momentum participation, not a value bet.",

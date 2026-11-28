@@ -6,19 +6,22 @@
   "calibrator": {},
   "context_fields": [
     "funding_8h",
-    "oi_chg_24h",
-    "btc_dom",
-    "stable_supply_chg_7d",
-    "hours_to_event"
+    "oi_usd_m",
+    "vol24h_usd_m",
+    "stable_supply_chg_7d"
   ],
   "invalidation": "ETP flows turn persistently negative and REV (fees+MEV to stakers) falls q/q.",
   "max_hold_minutes": 240,
   "position_frac_cap": 0.1,
   "questions": [
     {
-      "hi": 0,
+      "descriptions": [
+        "Sustained directional move: r15 and flow agree, volatility moderate",
+        "Choppy, range-bound: returns reverse, flow alternates, volatility low",
+        "Large swings in both directions: rv15 elevated, spread widening",
+        "Disorderly selling or buying: extreme rv15, one-sided flow, liquidity vanishing"
+      ],
       "kind": "choice",
-      "lo": 0,
       "name": "regime",
       "options": [
         "trending",
@@ -26,47 +29,59 @@
         "high_vol",
         "crisis"
       ],
-      "prompt": "Which regime best describes the current microstructure and recent returns?"
+      "prompt": "Which regime best describes `market` (microstructure and recent returns)?"
     },
     {
-      "hi": 0,
+      "descriptions": [
+        "Price more likely to rise enough to justify a long",
+        "Price more likely to fall enough to justify a short",
+        "No side has a clear edge; stay flat"
+      ],
       "kind": "choice",
-      "lo": 0,
       "name": "direction",
       "options": [
         "long",
         "short",
         "neutral"
       ],
-      "prompt": "Over the next 1-4 hours, which side has the better risk-adjusted expectancy, given the thesis and its invalidation conditions?"
+      "prompt": "Over the next 1-4 hours, which side has the better risk-adjusted expectancy, given `thesis` and `invalidation`?"
     },
     {
-      "hi": 0,
-      "kind": "bool",
-      "lo": 0,
+      "descriptions": [
+        "One-sided aggression, book pulling or spread widening against the entry side",
+        "Balanced two-way flow with a stable book"
+      ],
+      "kind": "noul",
       "name": "toxic_flow",
       "options": [],
-      "prompt": "Is current order flow likely informed/toxic (one-sided aggression, book pulling, spread widening) such that a passive or new entry would be adversely selected?"
+      "prompt": "Is order flow in `market` likely informed/toxic, so a new entry would be adversely selected?"
     },
     {
-      "hi": 3,
+      "descriptions": [
+        "No match",
+        "Weak or partial match",
+        "Clear match",
+        "Textbook match"
+      ],
       "kind": "score",
-      "lo": 0,
       "name": "setup_quality",
       "options": [],
-      "prompt": "Rate how cleanly the current state matches the thesis setup: 0 none, 1 weak, 2 clear, 3 textbook."
+      "prompt": "How cleanly does `market` match the setup described in `thesis`?"
     },
     {
-      "hi": 0,
+      "descriptions": [
+        "Exposure can stay or grow within limits",
+        "Exposure is close to where it should stop growing",
+        "Exposure should be reduced now"
+      ],
       "kind": "choice",
-      "lo": 0,
       "name": "risk_state",
       "options": [
         "safe",
         "near_limit",
         "reduce"
       ],
-      "prompt": "Given inventory, drawdown and daily PnL in the state, should exposure stay, be near its limit, or be reduced?"
+      "prompt": "Given inventory (inv), drawdown (dd) and daily PnL (dpl) in `market`, what should exposure do?"
     }
   ],
   "stop_loss_bps": 100,

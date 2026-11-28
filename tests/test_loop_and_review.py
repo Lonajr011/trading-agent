@@ -107,3 +107,29 @@ def test_review_writes_proposal_and_promote_is_gated(cfg, root, tape, tmp_path):
     bad.write_text(replace(cand, position_frac_cap=0.9).to_json())
     with pytest.raises(SystemExit):
         review.promote(str(bad), str(sp), str(j), approve=True)
+
+
+def test_jev_wire_format_matches_docs(btc):
+    from agent.jev_client import build_request, parse_response
+    req = build_request('{"r15": 1.0}', btc)
+    q = req["questions"]
+    assert req["model"] == "jev-latest" and req["state"]["market"] == {"r15": 1.0}
+    assert q["regime"]["type"] == "choice" and set(q["regime"]["criteria"]) == {"trending", "mean_reverting", "high_vol", "crisis"}
+    assert q["setup_quality"]["type"] == "score" and len(q["setup_quality"]["criteria"]) == 4
+    assert q["toxic_flow"]["type"] == "noul" and set(q["toxic_flow"]["criteria"]) == {"true", "false"}
+    # response shaped exactly like the documented examples
+    body = {"model": "jev-1.14.0", "answers": {
+        "regime": {"type": "choice", "choice": "trending", "confidence": 0.7,
+                   "probabilities": {"trending": 0.8, "mean_reverting": 0.1, "high_vol": 0.1, "crisis": 0.0}},
+        "direction": {"type": "choice", "choice": "long", "confidence": 0.9,
+                      "probabilities": {"long": 0.86, "short": 0.04, "neutral": 0.10}},
+        "toxic_flow": {"type": "noul", "noul": 0.12},
+        "setup_quality": {"type": "score", "score": 2.1, "confidence": 0.5,
+                          "probabilities": {"0": 0.0, "1": 0.15, "2": 0.6, "3": 0.25}},
+        "risk_state": {"type": "choice", "choice": "safe", "confidence": 0.9,
+                       "probabilities": {"safe": 0.9, "near_limit": 0.08, "reduce": 0.02}}},
+        "usage": {"input_tokens": 400, "output_tokens": 50}}
+    a = parse_response(body)
+    assert a["direction"].value == "long" and a["direction"].prob == 0.86
+    assert a["toxic_flow"].value is False and abs(a["toxic_flow"].prob - 0.88) < 1e-9
+    assert a["setup_quality"].value == 2 and a["setup_quality"].prob == 0.6

@@ -18,29 +18,42 @@ RISK_STATES = ("safe", "near_limit", "reduce")
 
 @dataclass(frozen=True)
 class Question:
+    """Maps 1:1 to a TypeSafe System One question.
+    kind: "choice" (options + one description each), "score" (ordered level descriptions,
+    low to high; level number = index) or "noul" (yes/no; optional true/false descriptions)."""
     name: str
-    kind: Literal["choice", "bool", "score"]
+    kind: Literal["choice", "score", "noul"]
     prompt: str
     options: tuple[str, ...] = ()
-    lo: int = 0
-    hi: int = 0
+    descriptions: tuple[str, ...] = ()  # choice: one per option; score: one per level; noul: (true, false)
 
 
 BASE_QUESTIONS: tuple[Question, ...] = (
     Question("regime", "choice",
-             "Which regime best describes the current microstructure and recent returns?", REGIMES),
+             "Which regime best describes `market` (microstructure and recent returns)?", REGIMES,
+             ("Sustained directional move: r15 and flow agree, volatility moderate",
+              "Choppy, range-bound: returns reverse, flow alternates, volatility low",
+              "Large swings in both directions: rv15 elevated, spread widening",
+              "Disorderly selling or buying: extreme rv15, one-sided flow, liquidity vanishing")),
     Question("direction", "choice",
-             "Over the next 1-4 hours, which side has the better risk-adjusted expectancy, "
-             "given the thesis and its invalidation conditions?", DIRECTIONS),
-    Question("toxic_flow", "bool",
-             "Is current order flow likely informed/toxic (one-sided aggression, book pulling, "
-             "spread widening) such that a passive or new entry would be adversely selected?"),
+             "Over the next 1-4 hours, which side has the better risk-adjusted expectancy, given "
+             "`thesis` and `invalidation`?", DIRECTIONS,
+             ("Price more likely to rise enough to justify a long",
+              "Price more likely to fall enough to justify a short",
+              "No side has a clear edge; stay flat")),
+    Question("toxic_flow", "noul",
+             "Is order flow in `market` likely informed/toxic, so a new entry would be adversely selected?",
+             descriptions=("One-sided aggression, book pulling or spread widening against the entry side",
+                           "Balanced two-way flow with a stable book")),
     Question("setup_quality", "score",
-             "Rate how cleanly the current state matches the thesis setup: 0 none, 1 weak, "
-             "2 clear, 3 textbook.", lo=0, hi=3),
+             "How cleanly does `market` match the setup described in `thesis`?",
+             descriptions=("No match", "Weak or partial match", "Clear match", "Textbook match")),
     Question("risk_state", "choice",
-             "Given inventory, drawdown and daily PnL in the state, should exposure stay, "
-             "be near its limit, or be reduced?", RISK_STATES),
+             "Given inventory (inv), drawdown (dd) and daily PnL (dpl) in `market`, what should exposure do?",
+             RISK_STATES,
+             ("Exposure can stay or grow within limits",
+              "Exposure is close to where it should stop growing",
+              "Exposure should be reduced now")),
 )
 
 
@@ -73,7 +86,9 @@ class JevSchema:
     @staticmethod
     def from_json(text: str) -> "JevSchema":
         d = json.loads(text)
-        d["questions"] = tuple(Question(**{**q, "options": tuple(q["options"])}) for q in d["questions"])
+        d["questions"] = tuple(Question(**{**q, "options": tuple(q["options"]),
+                                           "descriptions": tuple(q.get("descriptions", ()))})
+                               for q in d["questions"])
         for k in ("allowed_directions", "context_fields"):
             d[k] = tuple(d[k])
         return JevSchema(**d)

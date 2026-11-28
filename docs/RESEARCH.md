@@ -9,6 +9,42 @@ los que no pude acceder).
 
 ---
 
+## 0. Datos en vivo de APIs primarias (28-11-2026, ~07:00 UTC)
+
+Obtenidos directamente de la [API de Hyperliquid](https://api.hyperliquid.xyz/info) (`metaAndAssetCtxs`)
+y de DefiLlama ([precios](https://coins.llama.fi), [stablecoins](https://stablecoins.llama.fi),
+[comisiones](https://api.llama.fi/summary/fees/hyperliquid)). Se pueden reproducir con
+`python scripts/fetch_context.py`. **Estas cifras sustituyen a las de las secciones de abajo donde no coincidan.**
+
+| Activo | Precio | 24 h | Funding 8 h | Open interest (Hyperliquid) | Volumen 24 h (Hyperliquid) |
+|---|---|---|---|---|---|
+| BTC | $59,826 | -3.0% | -0.0033% | $2,110M | $3,085M |
+| ETH | $1,659 | -4.3% | +0.0017% | $989M | $742M |
+| HYPE | $63.72 | -3.7% | -0.0001% | $1,204M | $433M |
+| SOL | $71.48 | -2.1% | +0.0006% | $290M | $166M |
+| AAVE | $93.63 | -2.7% | +0.0082% | $34M | **$6M** |
+| ENA | $0.1028 | -3.3% | +0.0097% | $29M | **$8M** |
+
+| Dato | Valor | Cambio |
+|---|---|---|
+| Oferta total de stablecoins (USD) | $281.3B | -0.4% en 7 días, **-5.4% en 30 días** ($297.5B el 29-10) |
+| ETH/BTC | 0.0277 | nuevo mínimo frente al 0.0280 de ayer |
+| Ingresos de Hyperliquid, 30 días | $80.96M | confirma la cifra de la investigación ($80.29M) |
+| Ingresos de Aave, 30 días | $7.05M | **~$86M anualizados**, frente a ~$134M en junio |
+| Oferta de USDe | $4.93B | **+1.0% en 7 días, +8.8% desde el 29-10** ($4.53B) |
+
+### Qué cambia respecto a la investigación de ayer
+- **BTC** perdió $60k y ya está a ~4% del mínimo de finales de noviembre ($57.3k). Esa es la línea de invalidación de la tesis larga.
+- **SOL** está en $71.48, un **-21% desde los ~$90 del 6 de noviembre**. La divergencia entre actividad y precio se amplía: sigue siendo solo momentum, nunca una compra por valor.
+- **HYPE** cotiza a $63.72 (no a los ~$77 citados). Los ingresos se mantienen, así que la valoración por ingresos es más barata que ayer. El desbloqueo sigue bloqueado en código.
+- **AAVE:** los ingresos cayeron ~36% anualizados desde junio, y la tesis de recompras depende justo de esos ingresos. Además el volumen en Hyperliquid es de solo $6M/día. **Lo saco de la lista para operar en real**; queda solo en simulación.
+- **ENA:** la oferta de USDe **está creciendo**, no bajando, lo que va en contra de la tesis corta (está lejos de los $7.5B, pero la dirección no ayuda). El funding positivo paga un poco a los cortos, pero con $8M/día de volumen el slippage puede comerse esa ventaja. **También queda solo en simulación** hasta que la oferta de USDe vuelva a bajar.
+- **Lista para operar en real (cuando toque):** BTC, ETH, HYPE y SOL. AAVE y ENA, solo en simulación.
+- **Exchange:** Bybit bloquea por región el acceso desde este entorno, y Hyperliquid sí responde. Comprueba qué exchanges son legales para ti en tu país antes de elegir.
+- **Sin cubrir todavía:** dominancia de BTC (CoinGecko devolvió 429 por límite de peticiones) y flujos de ETF (no hay una API gratuita permitida).
+
+---
+
 ## 1. Régimen: AVERSIÓN AL RIESGO, acercándose a crisis
 
 | Señal | Lectura | Fuente |
@@ -81,12 +117,12 @@ activo en real.
   Los ingresos son procíclicos: si el volumen se hunde, las recompras caen justo cuando el precio las
   necesita. Los DEX de perpetuos competidores son un riesgo.
 - **Invalidación:** ingresos mensuales más de un 40% por debajo del ritmo del T3, pérdida de cuota de OI, o tokens desbloqueados que llegan a exchanges.
-- **Precio:** [FALTA]. Un artículo sin fecha cita unos $77. Verificar en vivo.
+- **Precio:** $63.72 el 28-11-2026 (Hyperliquid, ver sección 0).
 
 ### SOL: actividad frente a valor (ambas direcciones, solo momentum)
 - **Datos:** ingresos de apps en el T3 de $299.1M (+48% trimestral); los stakers ganaron $495.0M en el T3;
   entradas a ETP en el T3 de $492.3M [S, [informe T3 de Blockworks/Messari](https://messari.io/report/solana-token-holder-report-q3-2026)].
-  Precio de unos $90 el **6 nov** [S]. El precio actual es [FALTA].
+  Precio de unos $90 el **6 nov** [S]; **$71.48 el 28 nov** (Hyperliquid, sección 0).
 - **Tesis [E]:** los fundamentales se separan del precio. Operar solo con flujo confirmado; no es una compra por valor.
 - **Caso bajista:** "Récord en todo excepto en lo que les importa a los holders"
   [S, [BeInCrypto](https://beincrypto.com/solana-etf-inflows-record-onchain-activity/)]. Los ingresos de
@@ -101,7 +137,7 @@ activo en real.
 - **Caso bajista:** la demanda de préstamos se hunde en aversión al riesgo, lo que reduce los ingresos que
   pagan las recompras (ya pasó una vez en 2026). Riesgo de cola por deuda incobrable.
 - **Invalidación:** evento de deuda incobrable, recompras pausadas o desplome de ingresos.
-- **Precio e ingresos actuales:** [FALTA]. **No operar AAVE en real hasta actualizarlos.**
+- **Precio e ingresos actuales:** $93.63; ingresos de 30 días $7.05M (~$86M anualizados). **Solo simulación** (sección 0).
 
 ### ENA: sesgo corto (solo corto, el tamaño más pequeño)
 - **Datos:** el fee switch solo recompra cuando la oferta de USDe llega a **$7.5B**. La oferta era de unos $4.94B a **mediados de octubre de 2026**

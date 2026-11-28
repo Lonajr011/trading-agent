@@ -11,14 +11,16 @@ Un agente de trading de cripto 24/7 con una separación estricta entre el modelo
 ## Ejecutar
 ```bash
 pip install -e '.[dev]'            # añade '.[escalation]' para usar Opus
-python -m pytest -q                 # 39 tests
+python -m pytest -q                 # 40 tests
 python scripts/make_schemas.py      # compila los finalistas -> schemas/*.json
 python scripts/make_synthetic.py    # datos sintéticos solo para probar la tubería (no implican ventaja)
+python scripts/fetch_context.py > data/context.jsonl   # funding, OI, volumen y stablecoins en vivo
 PYTHONPATH=src python -m agent.loop --replay data/synthetic.jsonl --schema schemas/BTC.json
 PYTHONPATH=src python -m agent.review run --journal data/journal.jsonl --schema schemas/BTC.json
 ```
-Jev real: define `JEV_ENDPOINT` y `JEV_API_KEY` y pasa `--jev http`. **Verifica antes el formato de
-petición en `src/agent/jev_client.py`.** Escalado a Opus: configura las credenciales de Anthropic y pasa `--opus`.
+Jev real: define `TYPESAFE_API_KEY` (clave de console.typesafe.ai/keys) y pasa `--jev http`. El formato
+de petición está verificado contra docs.typesafe.ai (28-11-2026). Antes de operar en real, fija una
+versión concreta del modelo con `JEV_MODEL=jev-1.14.0`. Escalado a Opus: configura las credenciales de Anthropic y pasa `--opus`.
 
 ## Emergencia
 `touch state/KILL` bloquea al instante todo riesgo nuevo (las órdenes que solo reducen siguen
