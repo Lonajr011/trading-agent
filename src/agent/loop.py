@@ -79,6 +79,9 @@ class Agent:
         if schema is None:
             return
         did = uuid.uuid4().hex[:12]
+        if not self.engines[s].warmed_up(now_ms):
+            self.journal.write("decision", now_ms, id=did, symbol=s, action="hold", reason="warming up: <15m of tape")
+            return
         marks = self.marks()
         try:
             snap = self.engines[s].snapshot(self.books[s], now_ms, self.portfolio, marks, self.context.get(s))
@@ -167,17 +170,21 @@ class Agent:
                 self._submit(OrderIntent(s, "sell" if pos.qty > 0 else "buy", abs(pos.qty), True, why, "flatten"), now_ms)
 
 
-# ---- replay feed ---------------------------------------------------------
+# ---- event dispatch (shared by replay and live feeds) ---------------------
+def handle_event(agent: Agent, e: dict) -> None:
+    if e["type"] == "trade":
+        agent.on_trade(e["symbol"], Trade(e["ts"], e["px"], e["sz"], e["side"]))
+    elif e["type"] == "book":
+        book = OrderBook(e["symbol"], e["ts"], tuple(BookLevel(*l) for l in e["bids"]),
+                         tuple(BookLevel(*l) for l in e["asks"]))
+        agent.on_book(book, e["ts"])
+    elif e["type"] == "context":
+        agent.on_context(e["symbol"], e["name"], ContextField(e["value"], e["ts"]))
+
+
 def replay(agent: Agent, events: Iterable[dict]) -> None:
     for e in events:
-        if e["type"] == "trade":
-            agent.on_trade(e["symbol"], Trade(e["ts"], e["px"], e["sz"], e["side"]))
-        elif e["type"] == "book":
-            book = OrderBook(e["symbol"], e["ts"], tuple(BookLevel(*l) for l in e["bids"]),
-                             tuple(BookLevel(*l) for l in e["asks"]))
-            agent.on_book(book, e["ts"])
-        elif e["type"] == "context":
-            agent.on_context(e["symbol"], e["name"], ContextField(e["value"], e["ts"]))
+        handle_event(agent, e)
 
 
 def build_agent(cfg: Config, schema_paths: list[str], jev: JevClient, journal_path: str,

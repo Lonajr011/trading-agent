@@ -133,3 +133,16 @@ def test_jev_wire_format_matches_docs(btc):
     assert a["direction"].value == "long" and a["direction"].prob == 0.86
     assert a["toxic_flow"].value is False and abs(a["toxic_flow"].prob - 0.88) < 1e-9
     assert a["setup_quality"].value == 2 and a["setup_quality"].prob == 0.6
+
+
+def test_live_feed_message_conversion():
+    from agent.live_feed import book_event, trade_events
+    tr = {"channel": "trades", "data": [
+        {"coin": "BTC", "side": "A", "px": "59685.0", "sz": "0.002", "time": 2, "tid": 5},
+        {"coin": "BTC", "side": "B", "px": "59686.0", "sz": "0.001", "time": 1, "tid": 9}]}
+    ev = trade_events(tr)
+    assert [e["side"] for e in ev] == ["buy", "sell"] and ev[0]["ts"] == 1  # sorted by time
+    bk = {"channel": "l2Book", "data": {"coin": "BTC", "time": 7, "levels": [
+        [{"px": "100.0", "sz": "1.5", "n": 2}], [{"px": "101.0", "sz": "2.0", "n": 1}]]}}
+    b = book_event(bk)
+    assert b["bids"] == [[100.0, 1.5]] and b["asks"] == [[101.0, 2.0]] and b["ts"] == 7

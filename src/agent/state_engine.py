@@ -100,6 +100,7 @@ class StateEngine:
         self._trades: deque[Trade] = deque()
         self._trade_ts: list[int] = []  # parallel to _trades for bisect; rebuilt on trim
         self._last_trade_ts = -1
+        self.started_ms: int | None = None
         self.rejected_out_of_order = 0
         self.rejected_malformed = 0
 
@@ -112,6 +113,8 @@ class StateEngine:
             self.rejected_malformed += 1  # bad tick from the feed: drop and count, never crash the loop
             return False
         self._last_trade_ts = t.ts_ms
+        if self.started_ms is None:
+            self.started_ms = t.ts_ms
         self._trades.append(t)
         self._trade_ts.append(t.ts_ms)
         cutoff = t.ts_ms - self.history_ms
@@ -120,6 +123,10 @@ class StateEngine:
                 self._trades.popleft()
             self._trade_ts = [x.ts_ms for x in self._trades]
         return True
+
+    def warmed_up(self, as_of_ms: int, need_ms: int = 15 * 60_000) -> bool:
+        """True once the tape covers the longest lookback (15m returns / volatility)."""
+        return self.started_ms is not None and as_of_ms - self.started_ms >= need_ms
 
     # ---- snapshot --------------------------------------------------------
     def snapshot(

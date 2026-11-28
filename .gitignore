@@ -5,3 +5,4 @@ state/
 reports/
 schemas/proposals/
 *.egg-info/
+data/live/

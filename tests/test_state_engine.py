@@ -72,3 +72,10 @@ def test_crossed_book_rejected():
     bad = OrderBook("BTC", T0, (BookLevel(100, 1),), (BookLevel(99, 1),))
     with pytest.raises(ValueError):
         e.snapshot(bad, T0, portfolio(), {"BTC": 100})
+
+
+def test_warm_up_requires_15_minutes():
+    e = StateEngine("BTC")
+    e.on_trade(Trade(T0, 1.0, 1.0, "buy"))
+    assert not e.warmed_up(T0 + 14 * 60_000)
+    assert e.warmed_up(T0 + 15 * 60_000)
